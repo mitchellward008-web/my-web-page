@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Tokyo" />
+<meta name="theme-color" content="#0a0a14" />
+<title>Tokyo · Mitchell & Anna</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #0a0a14;
+    color: #eee;
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body {
+    padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom) 16px;
+    padding-top: max(env(safe-area-inset-top), 24px);
+    max-width: 640px;
+    margin: 0 auto;
+    min-height: 100vh;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 24px;
+    padding-top: 8px;
+  }
+  .header .dates {
+    font-size: 12px;
+    color: #e94560;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    background: linear-gradient(135deg, #fff 0%, #e94560 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header h2 {
+    font-size: 16px;
+    font-weight: 400;
+    color: #888;
+    margin: 0;
+  }
+  .day-card {
+    margin-bottom: 12px;
+  }
+  .day-header {
+    width: 100%;
+    padding: 14px 16px;
+    background: #1a1a2e;
+    border: 1px solid #333;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #eee;
+    font-family: inherit;
+    text-align: left;
+    transition: all 0.2s ease;
+  }
+  .day-header.open {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border-color: #e94560;
+    border-radius: 12px 12px 0 0;
+  }
+  .day-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .day-emoji { font-size: 22px; }
+  .day-date {
+    color: #e94560;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .day-title {
+    color: #eee;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .day-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .stop-count {
+    color: #888;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .chevron {
+    color: #e94560;
+    font-size: 16px;
+    transition: transform 0.2s;
+  }
+  .day-header.open .chevron { transform: rotate(180deg); }
+  .day-body {
+    display: none;
+    background: #0f0f1a;
+    border: 1px solid #333;
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    padding: 12px 14px;
+  }
+  .day-body.open { display: block; }
+  .day-theme {
+    color: #888;
+    font-size: 11px;
+    font-style: italic;
+    margin-bottom: 12px;
+  }
+  .item {
+    display: flex;
+    gap: 10px;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .item:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+  .item-time {
+    min-width: 62px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: #e94560;
+    padding-top: 2px;
+  }
+  .item-content { flex: 1; }
+  .item-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+  .item-icon { font-size: 13px; }
+  .item-name {
+    color: #eee;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .badge {
+    color: #fff;
+    font-size: 8.5px;
+    padding: 2px 5px;
+    border-radius: 3px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .badge-booked { background: #4CAF50; }
+  .badge-todo { background: #FF9800; }
+  .item-detail {
+    color: #aaa;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .item-cost {
+    color: #e94560;
+    font-size: 10.5px;
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 4px;
+  }
+  .item-tip {
+    background: rgba(233,69,96,0.08);
+    border: 1px solid rgba(233,69,96,0.2);
+    border-radius: 6px;
+    padding: 6px 10px;
+    margin-top: 6px;
+    font-size: 11px;
+    color: #e94560;
+    line-height: 1.4;
+  }
+  .summary-box {
+    margin-top: 20px;
+    padding: 14px;
+    background: rgba(233,69,96,0.06);
+    border: 1px solid rgba(233,69,96,0.15);
+    border-radius: 12px;
+    font-size: 11.5px;
+    color: #aaa;
+    line-height: 1.6;
+  }
+  .summary-title {
+    color: #e94560;
+    font-weight: 700;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+  .summary-title.green { color: #4CAF50; }
+  .summary-line { margin-bottom: 2px; }
+  .extras-toggle {
+    width: 100%;
+    padding: 12px 16px;
+    background: #1a1a2e;
+    border: 1px solid #333;
+    border-radius: 12px;
+    cursor: pointer;
+    color: #aaa;
+    font-size: 12px;
+    font-family: inherit;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+  }
+  .extras-toggle.open { border-radius: 12px 12px 0 0; }
+  .extras-body {
+    display: none;
+    background: #0f0f1a;
+    border: 1px solid #333;
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    padding: 12px 14px;
+  }
+  .extras-body.open { display: block; }
+  .extra-item {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .extra-item:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+  .extra-name {
+    color: #eee;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .extra-detail {
+    color: #aaa;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .footer {
+    margin-top: 32px;
+    padding: 12px 0 24px;
+    text-align: center;
+    color: #555;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 1px;
+  }
+  /* Maps link */
+  .map-link {
+    display: inline-block;
+    color: #e94560;
+    font-size: 10px;
+    text-decoration: none;
+    margin-top: 4px;
+    border: 1px solid rgba(233,69,96,0.3);
+    border-radius: 4px;
+    padding: 3px 8px;
+  }
+  .map-link:active { background: rgba(233,69,96,0.15); }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="dates">June 3 – 9, 2026</div>
+  <h1>Mitchell &amp; Anna</h1>
+  <h2>Tokyo</h2>
+</div>
+
+<div id="days"></div>
+
+<div class="summary-box">
+  <div class="summary-title">📋 Still Need to Book</div>
+  <div class="summary-line">• <b>teamLab Planets</b> — Klook, Sat June 6 2:30PM</div>
+  <div class="summary-line">• <b>Zauo Fishing Restaurant</b> — TableCheck/zauo.com, Sat June 6 7PM (boat seating!)</div>
+  <div class="summary-line">• <b>Maid Cafe</b> — GetYourGuide, Fri June 5 11AM</div>
+  <div class="summary-line">• <b>Shinjuku Food Tour</b> — Klook, Mon June 8 11:30AM</div>
+  <div class="summary-line">• <b>Art Aquarium Ginza</b> — Klook, Mon June 8</div>
+  <div style="margin-top: 12px;">
+    <div class="summary-title green">✅ Already Booked &amp; Paid</div>
+    <div class="summary-line">• Asiana flights (AZPEL8) — depart Tue June 2, return Tue June 9 9AM</div>
+    <div class="summary-line">• Skyliner + 24hr subway (WBG660273) — Wed June 3</div>
+    <div class="summary-line">• Harry Animal Cafe — Thu June 4, 1PM</div>
+    <div class="summary-line">• Micro Pig Cafe (YNB205388) — Thu June 4, 2PM</div>
+    <div class="summary-line">• Tsukiji Tour — Fri June 5, 8:25AM (¥8000+ cash each!)</div>
+    <div class="summary-line">• Samurai Restaurant (#45201) — Sun June 7, 4:30PM</div>
+    <div class="summary-line">• Tokyo Joypolis (CMM666699) — Mon June 8</div>
+  </div>
+</div>
+
+<button class="extras-toggle" id="extras-toggle">
+  <span>📌 Not Scheduled — <span id="extras-count"></span> items</span>
+  <span class="chevron" id="extras-chevron">▾</span>
+</button>
+<div class="extras-body" id="extras-body"></div>
+
+<div class="footer">
+  Have an amazing time<br/>
+  Tap & hold to refresh
+</div>
+
+<script>
+const DAYS = [
+  {
+    date: "Wed, June 3",
+    title: "Arrival Night",
+    theme: "🛬 Land & Settle",
+    items: [
+      { time: "~9:00 PM", name: "Arrive Narita Airport", detail: "Asiana OZ108, conf AZPEL8. Redeem Skyliner voucher (WBG660273) at counter with passport.", type: "transit", tip: "Skyliner ~40 min to Ueno → Hibiya Line → Minowa (12 min walk to Airbnb). 24hr subway activates on first tap.", location: "Narita International Airport" },
+      { time: "~10:30 PM", name: "Check into Airbnb", detail: "4-chōme-23-9 Senzoku, Taito City.", type: "stay", location: "4-chōme-23-9 Senzoku, Taito City, Tokyo" },
+      { time: "~11:00 PM", name: "Late-Night Ramen", detail: "Walk toward Minami-Senju station. Pick the shop with the most steam.", cost: "~$15-20 for two", type: "food", location: "Minami-Senju Station, Tokyo" }
+    ]
+  },
+  {
+    date: "Thu, June 4",
+    title: "Harajuku → Animal Cafes → WOMB",
+    theme: "🐷 Cafes → Explore → HOUSETRIBE @ WOMB",
+    items: [
+      { time: "10:00 AM", name: "Konbini breakfast", detail: "Jet-lag recovery. 7-Eleven or Lawson. Onigiri, egg sandwiches, melon pan.", cost: "~$8-10", type: "food", tip: "Konbini egg salad sandwiches are a cult food item. Trust the process." },
+      { time: "11:30 AM", name: "Head to Harajuku", detail: "Subway Minowa → Harajuku (~30 min).", cost: "~$3-4", type: "transit" },
+      { time: "12:00 PM", name: "3D Latte Art at Reissue", detail: "2F Tanji Building, 3-25-7 Jingumae, Shibuya.", cost: "~$15-20 for two", type: "food", location: "Reissue, 3-25-7 Jingumae, Shibuya, Tokyo" },
+      { time: "1:00 PM", name: "Harry Animal Cafe (Otters)", detail: "HARRY原宿テラス店, 4-26-5 Jingumae 426ビル 3F. 1 hour, 2 adults.", cost: "~$22 (~$11/person)", type: "activity", booked: true, location: "HARRY Harajuku, 4-26-5 Jingumae 426 Building 3F, Tokyo" },
+      { time: "2:00 PM", name: "Micro Pig Cafe", detail: "Jingumae 1-15-4 Barbizon76. 1 hour — drink + donut + postcard. Klook ref YNB205388.", cost: "$76.10 (pre-paid)", type: "activity", booked: true, location: "Micro Pig Cafe, 1-15-4 Jingumae Barbizon76, Shibuya, Tokyo" },
+      { time: "3:30 PM", name: "Explore Takeshita Street & Cat Street", detail: "Takeshita-dori for chaos, Cat Street for cooler shops. Ura-Harajuku backstreets.", cost: "Free (shopping varies)", type: "explore", location: "Takeshita Street, Harajuku, Tokyo" },
+      { time: "5:30 PM", name: "Shibuya Crossing", detail: "Quick stop. Take it in, move on.", cost: "Free", type: "explore", location: "Shibuya Crossing, Tokyo" },
+      { time: "7:30 PM", name: "Dinner — Omoide Yokocho (Piss Alley)", detail: "West exit Shinjuku Station. ~60 tiny yakitori stalls. Charcoal smoke, red lanterns. Try tsukune and nikomi.", cost: "~$30-50 for two", type: "food", tip: "Follow the smoke.", location: "Omoide Yokocho, Shinjuku, Tokyo" },
+      { time: "9:30 PM", name: "Golden Gai — warm-up drinks", detail: "5-min walk. Hit 2-3 tiny bars to pre-game before WOMB.", cost: "~$15-25 for two", type: "nightlife", location: "Golden Gai, Shinjuku, Tokyo" },
+      { time: "11:00 PM", name: "WOMB — HOUSETRIBE 11th Anniversary", detail: "2-16 Maruyamacho, Shibuya. House & tech house — Mixed Methods, Yamariki, Cartoon, Daitto, Chika Luna. Funktion-One system. Open til 5AM.", cost: "~$40-60 for two", type: "nightlife", tip: "THIS is the night. Arrive by midnight. No sportswear. House floor = main floor. Avoid top floor (smoking).", location: "WOMB, 2-16 Maruyamacho, Shibuya, Tokyo" }
+    ]
+  },
+  {
+    date: "Fri, June 5",
+    title: "Tsukiji → Akihabara → Asakusa",
+    theme: "🐟 Market → Geek City → Your Neighborhood",
+    items: [
+      { time: "8:25 AM", name: "Tsukiji Fish Market Walking Tour", detail: "Meet at Starbucks bench, Tsukiji Station. Arrive 5 min early. 2 hours, English. GetYourGuide app. BRING CASH ¥8,000+ each.", cost: "$25.34/person (pre-paid) + ~$100 cash", type: "food", booked: true, tip: "This is breakfast AND lunch. Pocari Sweat first.", location: "Starbucks Tsukiji Station, 2-12-8 Tsukiji, Chuo City, Tokyo" },
+      { time: "11:00 AM", name: "Maid Cafe in Akihabara", detail: "@Home Cafe, Mitsuwa Building 3-7F, Sotokanda 1-11-4, Chiyoda City. 1 hour.", cost: "~$50 (~$25/person)", type: "activity", location: "@Home Cafe Akihabara, 1-11-4 Sotokanda, Chiyoda, Tokyo" },
+      { time: "12:30 PM", name: "Explore Akihabara Arcades", detail: "GiGO, Taito Station — crane games, rhythm games, racing, photo booths.", cost: "Free (¥2,000-3,000 for games)", type: "explore", location: "GiGO Akihabara, Tokyo" },
+      { time: "3:00 PM", name: "Recharge at Airbnb", detail: "Rest, shower, change. You need this after last night + early market tour.", type: "rest" },
+      { time: "5:30 PM", name: "Senso-ji Temple", detail: "12-min walk from Airbnb. Kaminarimon gate, Nakamise-dori. Golden hour.", cost: "Free", type: "activity", tip: "One temple, get the photo, bounce. 20-30 min.", location: "Senso-ji Temple, 2-3-1 Asakusa, Taito, Tokyo" },
+      { time: "6:30 PM", name: "Dinner in Asakusa", detail: "Sometaro (DIY okonomiyaki) or backstreet tempura.", cost: "~$40-60 for two", type: "food", location: "Sometaro Asakusa, Tokyo" },
+      { time: "8:30 PM", name: "Sumida River stroll", detail: "Walk toward Skytree. Konbini drinks. Skytree on the water at night.", cost: "~$5", type: "explore", tip: "Chill recovery night after WOMB. Low-key romantic wind-down.", location: "Sumida River, Asakusa, Tokyo" }
+    ]
+  },
+  {
+    date: "Sat, June 6",
+    title: "teamLab → Monja → Zauo → VENT",
+    theme: "🎨 Art → Local Eats → Catch Your Dinner → Underground Club",
+    items: [
+      { time: "10:30 AM", name: "Sleep in", detail: "Konbini breakfast. Biggest day of the trip.", cost: "~$8-10", type: "food" },
+      { time: "1:00 PM", name: "Light lunch at Lalaport Toyosu", detail: "Food court next to teamLab. Or konbini onigiri.", cost: "~$15-25 for two", type: "food", tip: "Save appetite for monja and fish dinner.", location: "Lalaport Toyosu, 2-4-9 Toyosu, Koto, Tokyo" },
+      { time: "2:30 PM", name: "teamLab Planets", detail: "6-1-16 Toyosu, Koto City. Yurakucho Line → Toyosu. Barefoot, knee-deep water. 90-120 min.", cost: "~$58 (~$29/person)", type: "activity", tip: "Shorts/roll-up pants. No skirts (mirrored floors). Free lockers + spare shorts.", location: "teamLab Planets, 6-1-16 Toyosu, Koto, Tokyo" },
+      { time: "5:00 PM", name: "Tsukishima Monja Street", detail: "One stop from Toyosu. 80+ monjayaki restaurants. Cook it yourself with a tiny spatula.", cost: "~$15-25 for two", type: "food", tip: "Just one monjayaki to share + a beer. Fish dinner at 7.", location: "Tsukishima Monja Street, Chuo City, Tokyo" },
+      { time: "6:15 PM", name: "Head to Shinjuku for Zauo", detail: "Tsukishima → Yurakucho Line → JR Yamanote → Shinjuku (~25 min). Then 8 min walk.", cost: "~$3-4", type: "transit" },
+      { time: "7:00 PM", name: "Zauo Fishing Restaurant", detail: "3-2-9 Nishi-Shinjuku, Shinjuku Washington Hotel. Fish your own dinner. Drums when you catch one. They cook it however you want.", cost: "~$50-90 for two", type: "food", tip: "REQUEST BOAT SEATING. Reserve on TableCheck or zauo.com.", location: "Zauo Shinjuku, 3-2-9 Nishi-Shinjuku, Tokyo" },
+      { time: "9:30 PM", name: "Tsubo no Naka — standing sake bar", detail: "Tiny standing bar with 70+ sake varieties on flat free-flow rate. Locals heavy, no tourist menu.", cost: "~$20-30 for two", type: "nightlife", tip: "JR Yamanote Shinjuku → Shibuya 5 min. Order by pointing.", location: "Tsubo no Naka, Shibuya, Tokyo" },
+      { time: "11:00 PM", name: "VENT — Omotesando", detail: "Festae Omotesando Building B1F, 3-18-19 Minami-Aoyama. Concrete gallery, ~200 cap, high-res sound. Deep house / minimal techno.", cost: "~$40-50 for two", type: "nightlife", tip: "The intimate counterpart to WOMB. Check vent-tokyo.net for lineup.", location: "VENT Tokyo, 3-18-19 Minami-Aoyama, Minato, Tokyo" }
+    ]
+  },
+  {
+    date: "Sun, June 7",
+    title: "Shimokitazawa → Samurai Show",
+    theme: "🎸 Indie Tokyo → Dinner Show → Free Night",
+    items: [
+      { time: "11:00 AM", name: "Post-VENT recovery", detail: "Sleep. Pocari Sweat.", cost: "~$10", type: "food" },
+      { time: "12:30 PM", name: "Shimokitazawa", detail: "3 min from Shibuya. Vintage shops (Chicago, Flamingo, Jarmusch), record stores, kissaten cafes, BONUS TRACK complex.", cost: "Free", type: "explore", tip: "Record store culture here is the real deal. BONUS TRACK has indie bookshops + craft beer.", location: "Shimokitazawa, Setagaya, Tokyo" },
+      { time: "2:00 PM", name: "Lunch in Shimokitazawa", detail: "Famous for curry. Or kissaten for coffee and napolitan.", cost: "~$20-30 for two", type: "food" },
+      { time: "3:30 PM", name: "Free time / head to Shinjuku", detail: "More exploring, rest, or wander.", cost: "Free", type: "explore" },
+      { time: "4:30 PM", name: "Samurai Restaurant Show", detail: "Taroz Building B1, 1-7-7 Kabukicho, Shinjuku. Doors 4PM, show 4:30-6:10PM. Dinner included. Ref #45201.", cost: "$114 (pre-paid)", type: "activity", booked: true, location: "Samurai Restaurant, 1-7-7 Kabukicho, Shinjuku, Tokyo" },
+      { time: "7:00 PM", name: "Free evening in Shinjuku", detail: "Options: Omoide Yokocho round 2, Golden Gai, or DJ Bar Bridge (deep house/techno vinyl bar, open from 8PM, near Shinjuku San-chome).", cost: "~$30-50", type: "nightlife", tip: "Take it easy or push it. No early morning tomorrow." }
+    ]
+  },
+  {
+    date: "Mon, June 8",
+    title: "Food Tour → Joypolis → Sento → Last Dinner",
+    theme: "🎮 15 Dishes → VR Park → Bathhouse → Farewell",
+    items: [
+      { time: "10:00 AM", name: "Sleep in, konbini breakfast", detail: "Last full day. No rush.", cost: "~$8-10", type: "food" },
+      { time: "11:30 AM", name: "Shinjuku Food Tour", detail: "Meet at Starbucks — Shinjuku Nishiguchi, 1-12-1 Nishishinjuku. 3-hour tour, 15 dishes at 4 eateries.", cost: "~$126 (~$63/person)", type: "food", location: "Starbucks Shinjuku Nishiguchi, 1-12-1 Nishishinjuku, Tokyo" },
+      { time: "3:00 PM", name: "Tokyo Joypolis", detail: "DECKS Tokyo Beach 3F-5F, 1-6-1 Daiba. VR rides + games. Klook ref CMM666699. Monday hours 11:00-19:00, last admission 18:15.", cost: "$57.10 (pre-paid)", type: "activity", booked: true, location: "Tokyo Joypolis, 1-6-1 Daiba, Minato, Tokyo" },
+      { time: "5:30 PM", name: "Art Aquarium Museum — Ginza", detail: "Mitsukoshi Ginza. Goldfish art installations. ~45 min.", cost: "~$34 (~$17/person)", type: "activity", location: "Art Aquarium Ginza, Mitsukoshi Ginza, Tokyo" },
+      { time: "7:00 PM", name: "Sento — Sakae-yu Bathhouse", detail: "Near Minowa Station. Family-owned, natural spring water, semi-open-air. ¥550.", cost: "~$10 for two", type: "activity", tip: "Wash at showers BEFORE bath. Towel rental available. Men/women separate.", location: "Sakae-yu Sento, Minowa, Taito, Tokyo" },
+      { time: "8:30 PM", name: "Last dinner — Jomon (Yakitori)", detail: "Counter seating, chef grilling, generous sake. Arrive early or reserve.", cost: "~$50-70 for two", type: "food", tip: "Perfect last real meal in Tokyo.", location: "Jomon Yakitori, Shibuya, Tokyo" },
+      { time: "10:30 PM", name: "Nonbei Yokocho — last drinks", detail: "Drunkard's Alley, Shibuya. Tiny bars, quiet wind-down. Then home and PACK.", cost: "~$20-30", type: "nightlife", tip: "⚠️ 9AM flight. Leave Airbnb 5:00-5:30 AM. Pack tonight!", location: "Nonbei Yokocho, Shibuya, Tokyo" }
+    ]
+  },
+  {
+    date: "Tue, June 9",
+    title: "Early Flight Home",
+    theme: "✈️ 9AM Flight — NRT → ICN → LAX",
+    items: [
+      { time: "5:00 AM", name: "⚠️ WAKE UP & leave", detail: "Asiana OZ107, 9AM NRT. Be at airport by ~6:30AM. Skyliner from Ueno ~40 min. Exchange return voucher at counter.", type: "transit", tip: "Multiple alarms. Everything packed night before." },
+      { time: "6:30 AM", name: "Narita check-in", detail: "Asiana to LAX via Seoul (1h10m layover). Arrive LAX 7:50AM. Conf: AZPEL8.", type: "transit", tip: "Ramen and sushi past security. Last meal.", location: "Narita International Airport" }
+    ]
+  }
+];
+
+const NOT_SCHEDULED = [
+  { name: "Unko Museum", detail: "Odaiba, ~$13/person. Could pair with Joypolis Monday." },
+  { name: "Sunshine Aquarium", detail: "Ikebukuro, ~$18/person." },
+  { name: "Sumida Aquarium + Skytree Combo", detail: "Near Airbnb. ~$17/person. Any evening works." },
+  { name: "Capybara Cafe", detail: "Optional Thu June 4 at 3PM. ~$26/person." },
+  { name: "WOMB Friday (June 5) — UNREAL", detail: "Chida + Yoshinori Hayashi. Deep/experimental house-techno. Third club night option." },
+  { name: "Oedo Antique Market", detail: "Tokyo International Forum. Verify Sunday June 7 schedule." }
+];
+
+const typeIcons = {
+  food: "🍜", activity: "✨", nightlife: "🌙",
+  explore: "🚶", transit: "🚃", rest: "😴", stay: "🏠"
+};
+
+const daysContainer = document.getElementById("days");
+
+DAYS.forEach((day, idx) => {
+  const emoji = day.theme.split(" ")[0];
+  const card = document.createElement("div");
+  card.className = "day-card";
+  
+  const header = document.createElement("button");
+  header.className = "day-header" + (idx === 0 ? " open" : "");
+  header.innerHTML = `
+    <div class="day-header-left">
+      <span class="day-emoji">${emoji}</span>
+      <div>
+        <div class="day-date">${day.date}</div>
+        <div class="day-title">${day.title}</div>
+      </div>
+    </div>
+    <div class="day-meta">
+      <span class="stop-count">${day.items.length} stops</span>
+      <span class="chevron">▾</span>
+    </div>
+  `;
+  
+  const body = document.createElement("div");
+  body.className = "day-body" + (idx === 0 ? " open" : "");
+  
+  let bodyHTML = `<div class="day-theme">${day.theme}</div>`;
+  
+  day.items.forEach(item => {
+    const icon = typeIcons[item.type] || "•";
+    let badge = "";
+    if (item.booked === true) badge = '<span class="badge badge-booked">BOOKED ✓</span>';
+    let cost = item.cost ? `<div class="item-cost">💴 ${item.cost}</div>` : "";
+    let tip = item.tip ? `<div class="item-tip">💡 ${item.tip}</div>` : "";
+    let mapLink = "";
+    if (item.location) {
+      const encoded = encodeURIComponent(item.location);
+      mapLink = `<a class="map-link" href="https://maps.apple.com/?q=${encoded}">📍 Open in Maps</a>`;
+    }
+    
+    bodyHTML += `
+      <div class="item">
+        <div class="item-time">${item.time}</div>
+        <div class="item-content">
+          <div class="item-header">
+            <span class="item-icon">${icon}</span>
+            <span class="item-name">${item.name}</span>
+            ${badge}
+          </div>
+          <div class="item-detail">${item.detail}</div>
+          ${cost}
+          ${tip}
+          ${mapLink}
+        </div>
+      </div>
+    `;
+  });
+  
+  body.innerHTML = bodyHTML;
+  
+  header.addEventListener("click", () => {
+    header.classList.toggle("open");
+    body.classList.toggle("open");
+  });
+  
+  card.appendChild(header);
+  card.appendChild(body);
+  daysContainer.appendChild(card);
+});
+
+// Extras
+document.getElementById("extras-count").textContent = NOT_SCHEDULED.length;
+const extrasBody = document.getElementById("extras-body");
+NOT_SCHEDULED.forEach(item => {
+  const div = document.createElement("div");
+  div.className = "extra-item";
+  div.innerHTML = `
+    <div class="extra-name">${item.name}</div>
+    <div class="extra-detail">${item.detail}</div>
+  `;
+  extrasBody.appendChild(div);
+});
+
+const extrasToggle = document.getElementById("extras-toggle");
+const extrasChevron = document.getElementById("extras-chevron");
+extrasToggle.addEventListener("click", () => {
+  extrasToggle.classList.toggle("open");
+  extrasBody.classList.toggle("open");
+  extrasChevron.style.transform = extrasBody.classList.contains("open") ? "rotate(180deg)" : "rotate(0)";
+});
+</script>
+</body>
+</html>
